@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учебный портал ПО-21</title>
+    <style>
+        :root {
+            --navy: #0d2a4d;
+            --navy-light: #e1e8f0;
+            --white: #ffffff;
+            --accent: #1565c0;
+            --success: #2e7d32;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; transition: 0.3s; }
+        body { background-color: #fdfdfd; margin: 0; color: #222; font-size: 18px; line-height: 1.6; }
+
+        header { background: var(--navy); color: var(--white); padding: 50px 20px; text-align: center; border-bottom: 5px solid #081d36; }
+        header h1 { margin: 0; font-size: 28px; text-transform: uppercase; }
+
+        nav { background: var(--white); border-bottom: 3px solid var(--navy); position: sticky; top: 0; z-index: 1000; text-align: center; padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-btn { background: var(--white); border: 2px solid var(--navy); color: var(--navy); padding: 12px 25px; margin: 5px; cursor: pointer; font-weight: bold; border-radius: 8px; text-transform: uppercase; font-size: 15px; }
+        .nav-btn:hover, .nav-btn.active { background: var(--navy); color: var(--white); }
+
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .tab-content { display: none; background: var(--white); padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+        .active-tab { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ГЛАВНАЯ */
+        .hero-text { text-align: center; color: #555; margin-bottom: 40px; font-size: 17px; }
+        .blue-title { color: var(--navy); font-size: 22px; font-weight: bold; margin: 25px 0 15px; border-left: 5px solid var(--navy); padding-left: 15px; }
+        .goal-box { text-align: center; font-weight: bold; color: var(--navy); padding: 30px; border: 2px dashed var(--navy); margin: 30px 0; background: var(--navy-light); border-radius: 15px; }
+        .system-title { text-align: center; color: var(--navy); font-size: 26px; font-weight: bold; margin: 40px 0; }
+        
+        .info-row { display: flex; align-items: center; gap: 40px; margin-bottom: 60px; }
+        .info-row.reverse { flex-direction: row-reverse; }
+        .text-content { flex: 1.2; }
+        .image-box { flex: 1; text-align: center; }
+        .image-box img { max-width: 100%; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); height: auto; display: block; }
+        
+        ul.main-list { list-style: none; padding: 0; }
+        ul.main-list li { position: relative; padding-left: 30px; margin-bottom: 12px; }
+        ul.main-list li::before { content: "•"; color: var(--navy); font-weight: bold; position: absolute; left: 0; font-size: 24px; line-height: 1; }
+
+        /* СТУДЕНТЫ */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .card { border: 1px solid #eee; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03); opacity: 0; animation: cardUp 0.5s forwards; }
+        @keyframes cardUp { to { opacity: 1; transform: translateY(0); } }
+        .avatar { width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--navy-light); margin-bottom: 15px; object-fit: cover; }
+        .st-details { font-size: 15px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; margin-top: 15px; color: #444; }
+
+        /* ТАБЛИЦЫ */
+        .sub-card { border: 1px solid #eee; padding: 25px; margin-bottom: 20px; border-left: 8px solid var(--navy); background: #fafafa; border-radius: 10px; }
+        .day-bar { background: var(--navy); color: white; padding: 15px; font-weight: bold; text-align: center; border-radius: 10px 10px 0 0; margin-top: 35px; font-size: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 15px; text-align: center; font-size: 16px; }
+        th { background: var(--navy-light); color: var(--navy); }
+
+        /* ОЦЕНКИ И ФОРМА */
+        .search-bar { width: 100%; max-width: 500px; padding: 15px; border: 2px solid var(--navy); border-radius: 10px; font-size: 16px; display: block; margin: 0 auto 30px; outline: none; }
+        .st-grade-btn { background: var(--navy-light); border: none; padding: 18px; border-radius: 12px; color: var(--navy); font-weight: bold; cursor: pointer; }
+        .st-grade-btn.selected { background: var(--navy); color: white; }
+
+        .admin-panel { background: #f0f4f8; padding: 25px; border-radius: 15px; margin-top: 30px; border: 2px solid var(--navy-light); }
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
+        .form-row select, .form-row input { padding: 12px; border-radius: 8px; border: 1px solid #ccc; flex: 1; min-width: 150px; }
+        .add-btn { background: var(--success); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ДОБРО ПОЖАЛОВАТЬ В ЭЛЕКТРОННЫЙ ЖУРНАЛ ГРУППЫ ПО-21!</h1>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="openTab(event, 'home')">Главная</button>
+    <button class="nav-btn" onclick="openTab(event, 'students')">Студенты</button>
+    <button class="nav-btn" onclick="openTab(event, 'subjects')">Предметы</button>
+    <button class="nav-btn" onclick="openTab(event, 'schedule')">Расписание</button>
+    <button class="nav-btn" onclick="openTab(event, 'grades')">Оценки</button>
+</nav>
+
+<div class="container">
+    
+    <div id="home" class="tab-content active-tab">
+        <div class="hero-text">
+            Мы рады приветствовать вас на нашем учебном портале — современном инструменте для организации учебного процесса группы ПО-21. Здесь собрана вся необходимая информация, чтобы учеба была удобной, прозрачной и понятной каждому студенту и преподавателю.
+        </div>
+
+        <div class="blue-title">Что вы найдете на нашем портале:</div>
+        <p style="font-size: 16px;">
+            Список студентов: ФИО всех участников группы.<br>
+            Преподаватели и предметы: информация о дисциплинах.<br>
+            Расписание занятий: удобная таблица.<br>
+            Оценки: актуальные результаты успеваемости.
+        </p>
+
+        <div class="goal-box">
+            НАША ЦЕЛЬ: СДЕЛАТЬ ПРОЦЕСС ОБУЧЕНИЯ БОЛЕЕ УДОБНЫМ, ИНТЕРЕСНЫМ И ПРОЗРАЧНЫМ ДЛЯ ВСЕХ УЧАСТНИКОВ ОБРАЗОВАТЕЛЬНОГО ПРОЦЕССА.
+        </div>
+
+        <div class="system-title">Электронная система учебного портала</div>
+
+        <div class="info-row">
+            <div class="text-content">
+                <div class="blue-title">Для учеников:</div>
+                <ul class="main-list">
+                    <li>Электронный дневник и текущие оценки.</li>
+                    <li>Темы уроков и домашние задания.</li>
+                    <li>Расписание занятий на неделю.</li>
+                    <li>Мотивационная программа K.Bonus Club.</li>
+                    <li>Аналитика успеваемости и трекер.</li>
+                </ul>
+            </div>
+            <div class="image-box">
+                <img src="https://avatars.mds.yandex.net/i?id=999096e74fbcdb074542b024e4a286cf_l-3726110-images-thumbs&n=13" alt="Студенты">
+            </div>
+        </div>
+
+        <div class="info-row reverse">
+            <div class="text-content">
+                <div class="blue-title">Для родителей:</div>
+                <ul class="main-list">
+                    <li>Просмотр дневника и оценок ребёнка.</li>
+                    <li>Контроль местоположения и питания.</li>
+                    <li>Подготовка к экзаменам и тестам.</li>
+                    <li>Полный доступ к прогрессу ребёнка.</li>
+                </ul>
+            </div>
+            <div class="image-box">
+                <img src="https://images.iptv.rt.ru/images/c6ucrvbir4sslltvil10.jpg" alt="Родители">
+            </div>
+        </div>
+
+        <div class="info-row">
+            <div class="text-content">
+                <div class="blue-title">Для учителей:</div>
+                <ul class="main-list">
+                    <li>Электронный журнал учёта посещаемости.</li>
+                    <li>Цифровые образовательные ресурсы.</li>
+                    <li>Формирование отчетов и ЭЦП.</li>
+                    <li>Доступ к готовым урокам и тестам.</li>
+                </ul>
+            </div>
+            <div class="image-box">
+                <img src="https://img.freepik.com/premium-photo/pleased-holding-books-young-teacher-standing-front-blackboard-classroom_141793-136952.jpg" alt="Учителя">
+            </div>
+        </div>
+    </div>
+
+    <div id="students" class="tab-content">
+        <h2 class="blue-title" style="border:none; text-align:center; font-size:28px;">Список студентов</h2>
+        <div id="st-grid" class="grid"></div>
+    </div>
+
+    <div id="subjects" class="tab-content">
+        <h2 class="blue-title" style="border:none; font-size:28px;">Учебные предметы и преподаватели</h2>
+        <div id="sub-list"></div>
+    </div>
+
+    <div id="schedule" class="tab-content">
+        <h2 class="blue-title" style="border:none; text-align:center; font-size:28px;">Расписание ПО-21</h2>
+        <div id="sched-list"></div>
+    </div>
+
+    <div id="grades" class="tab-content">
+        <h2 class="blue-title" style="border:none; text-align:center; font-size:28px;">Оценки студентов</h2>
+        <input type="text" id="g-search" class="search-bar" placeholder="Введите ФИО студента..." oninput="filterG()">
+        <div id="g-btns" class="grid" style="gap:10px;"></div>
+        <div id="g-res" style="display:none; margin-top:40px;">
+            <h3 id="g-name" style="color:var(--navy); border-bottom:3px solid var(--navy);"></h3>
+            <table id="g-table"></table>
+
+            <div class="admin-panel">
+                <div style="font-weight: bold; color: var(--navy);">➕ Выставить оценку</div>
+                <div class="form-row">
+                    <select id="grade-subject-select"></select>
+                    <input type="number" id="grade-input" min="1" max="5" placeholder="Оценка (1-5)">
+                    <button class="add-btn" onclick="addGrade()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const baseStudents = [
+        { name: "Жеңісқалиев Ерсұлтан Мақсатұлы", bday: "09.05.2009", tel: "874748775419", email: "ersultan.m@edu.kz", img: "https://i.pinimg.com/originals/9c/94/cb/9c94cb0b8f3f57f0fc3da1f71109eef9.jpg" },
+        { name: "Серикпосынова Мадина Дулатовна", bday: "21.02.2009", tel: "87071234567", email: "madina.d@edu.kz", img: "https://static.vecteezy.com/system/resources/previews/006/538/501/non_2x/cute-student-in-graduation-gown-chibi-character-illustration-vector.jpg" },
+        { name: "Қайырбеков Ерхат Рүстамұлы", bday: "12.08.2008", tel: "87779876543", email: "erhat.r@edu.kz", img: "https://i.pinimg.com/474x/13/9d/d2/139dd2ec71d454d7e8710923905a4292.jpg" },
+        { name: "Мустафа Адиль Рүстемұлы", bday: "05.11.2008", tel: "87011112233", email: "adil.m@edu.kz", img: "https://img.freepik.com/premium-vector/cute-chibi-character-student-boy-graduation-gown_339032-1239.jpg" },
+        { name: "Сейдуали Ернұр Русланұлы", bday: "14.03.2009", tel: "87470001122", email: "ernur.s@edu.kz", img: "https://img.freepik.com/premium-vector/cute-chibi-character-student-graduation-gown-with-empty-paper_339032-1245.jpg" },
+        { name: "Соколова Екатерина Сергеевна", bday: "30.07.2009", tel: "87053334455", email: "katya.s@edu.kz", img: "https://img.freepik.com/premium-vector/cute-chibi-character-student-girl-graduation-gown_339032-1247.jpg" },
+        { name: "Клишанец Данил Антонович", bday: "22.01.2009", tel: "87075556677", email: "danil.k@edu.kz", img: "https://img.freepik.com/premium-vector/cute-boy-graduation-crossed-arms-kawaii-chibi-character-mascot-illustration-outline-style-design_1213365-151.jpg" },
+        { name: "Тусупов Алдияр Адлетович", bday: "18.06.2008", tel: "87772223344", email: "aldiyar.t@edu.kz", img: "https://img.freepik.com/premium-vector/cute-chibi-character-student-graduation-gown_339032-1242.jpg" },
+        { name: "Укубаева Сабина Сериковна", bday: "10.10.2009", tel: "87479998877", email: "sabina.u@edu.kz", img: "https://img.freepik.com/premium-vector/cute-chibi-character-student-girl-graduation-gown_339032-1237.jpg" }
+    ];
+
+    const subjects = [
+        {id: "РО 1.5", name: "Охрана труда", t: "Карипова М.М.", d: "Изучение правил техники безопасности и работы с оборудованием."},
+        {id: "РО 3.1", name: "Дизайн-концепции", t: "Курушбаева Д.Т.", d: "Создание визуальных концепций, UX/UI-дизайн и проектирование интерфейсов."},
+        {id: "РО 1.2", name: "Физическая культура", t: "Қабылқай Ә.Қ.", d: "Укрепление здоровья и развитие физической выносливости."},
+        {id: "РО 4.1", name: "Цифровые схемы", t: "Курушбаева Д.Т.", d: "Принципы работы электронных схем и анализ цифровых устройств."},
+        {id: "РО 4.2", name: "Микроконтроллеры", t: "Курушбаева Д.Т.", d: "Программирование микроконтроллеров и работа с аппаратной частью."},
+        {id: "РО 1.3", name: "Работа с ПО", t: "Қабдылов Е.А.", d: "Настройка и обслуживание компьютерной техники и софта."},
+        {id: "РО 2.1", name: "Основы ИКТ", t: "Отарова М.Ж.", d: "Основы работы с информационными технологиями и цифровыми сервисами."}
+    ];
+
+    const schedule = [
+        {day: "Понедельник", list: [{v: "08.30–09.50", n: "Охрана труда", t: "Карипова М.М.", a: "18"}, {v: "09.55–12.50", n: "Дизайн-концепции", t: "Курушбаева Д.Т.", a: "10"}]},
+        {day: "Вторник", list: [{v: "08.30–09.50", n: "Физкультура", t: "Қабылқай Ә.Қ.", a: "с/з"}, {v: "09.55–11.15", n: "Цифровые схемы", t: "Курушбаева Д.Т.", a: "10"}, {v: "11.30–12.50", n: "Микроконтроллеры", t: "Курушбаева Д.Т.", a: "10"}]},
+        {day: "Среда", list: [{v: "08.30–12.50", n: "Работа с ПО", t: "Қабдылов Е.А.", a: "10"}]},
+        {day: "Четверг", list: [{v: "08.30–09.50", n: "Дизайн-концепции", t: "Курушбаева Д.Т.", a: "10"}, {v: "09.55–14.20", n: "Основы ИКТ", t: "Отарова М.Ж.", a: "10"}]},
+        {day: "Пятница", list: [{v: "08.30–14.20", n: "Анализ ПО / Графика", t: "Қабдылов Е.А.", a: "10"}]}
+    ];
+
+    // Инициализация данных
+    let students = JSON.parse(localStorage.getItem('po21_students_data')) || baseStudents.map((s, i) => ({...s, id: i, grades: {}}));
+    let selectedStudentId = null;
+
+    window.onload = () => {
+        const sGrid = document.getElementById('st-grid');
+        const gBtns = document.getElementById('g-btns');
+        const subSelect = document.getElementById('grade-subject-select');
+
+        // Рендер студентов
+        students.forEach((s) => {
+            sGrid.innerHTML += `
+                <div class="card">
+                    <img src="${s.img}" class="avatar">
+                    <div style="font-weight:bold; font-size:18px;">${s.name}</div>
+                    <div class="st-details">📅 ДР: ${s.bday}<br>📞 ${s.tel}<br>📧 ${s.email}</div>
+                </div>`;
+            
+            const b = document.createElement('button');
+            b.className = 'st-grade-btn';
+            b.innerText = s.name.split(' ')[0] + ' ' + s.name.split(' ')[1]; // Фамилия Имя
+            b.onclick = () => {
+                document.querySelectorAll('.st-grade-btn').forEach(x => x.classList.remove('selected'));
+                b.classList.add('selected');
+                showG(s.id);
+            };
+            gBtns.appendChild(b);
+        });
+
+        // Предметы и селект
+        const subList = document.getElementById('sub-list');
+        subjects.forEach(x => {
+            subList.innerHTML += `<div class="sub-card"><b>${x.id}. ${x.name}</b><br>Преподаватель: ${x.t}<br><small>${x.d}</small></div>`;
+            subSelect.innerHTML += `<option value="${x.name}">${x.name}</option>`;
+        });
+
+        // Расписание
+        const schList = document.getElementById('sched-list');
+        schedule.forEach(d => {
+            let h = `<div class="day-bar">${d.day}</div><table><tr><th>Время</th><th>Дисциплина</th><th>Преподаватель</th><th>Ауд.</th></tr>`;
+            d.list.forEach(l => h += `<tr><td>${l.v}</td><td>${l.n}</td><td>${l.t}</td><td>${l.a}</td></tr>`);
+            schList.innerHTML += h + `</table>`;
+        });
+    };
+
+    function showG(id) {
+        selectedStudentId = id;
+        const s = students.find(x => x.id === id);
+        document.getElementById('g-res').style.display = "block";
+        document.getElementById('g-name').innerText = "Успеваемость: " + s.name;
+        renderGradeTable(s);
+    }
+
+    function renderGradeTable(s) {
+        let html = `<tr><th>Предмет</th><th>Оценка</th></tr>`;
+        subjects.forEach(sub => {
+            const val = s.grades[sub.name] || "-";
+            html += `<tr><td style="text-align:left">${sub.name}</td><td style="font-weight:bold; color:var(--success); font-size:20px;">${val}</td></tr>`;
+        });
+        document.getElementById('g-table').innerHTML = html;
+    }
+
+    function addGrade() {
+        if (selectedStudentId === null) return;
+        const subName = document.getElementById('grade-subject-select').value;
+        const val = document.getElementById('grade-input').value;
+
+        if (val >= 1 && val <= 5) {
+            const student = students.find(x => x.id === selectedStudentId);
+            student.grades[subName] = val;
+            
+            // Сохранение
+            localStorage.setItem('po21_students_data', JSON.stringify(students));
+            renderGradeTable(student);
+            document.getElementById('grade-input').value = "";
+        } else {
+            alert("Введите оценку от 1 до 5");
+        }
+    }
+
+    function filterG() {
+        const v = document.getElementById('g-search').value.toLowerCase();
+        document.querySelectorAll('.st-grade-btn').forEach(b => {
+            b.style.display = b.innerText.toLowerCase().includes(v) ? "block" : "none";
+        });
+    }
+
+    function openTab(evt, name) {
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active-tab"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById(name).classList.add("active-tab");
+        evt.currentTarget.classList.add("active");
+    }
+</script>
+</body>
+</html>
